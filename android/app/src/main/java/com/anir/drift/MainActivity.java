@@ -646,31 +646,6 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public String renameFile(String rawPath, String newName) {
-            try {
-                File f = MediaPaths.resolve(rawPath);
-                if (f == null || !f.isFile()) return null;
-                String clean = newName == null ? "" : newName.trim();
-                if (clean.isEmpty()) return null;
-                clean = clean.replace("/", "_").replace("\\", "_");
-                File parent = f.getParentFile();
-                if (parent == null) return null;
-                File target = new File(parent, clean);
-                if (target.exists()) return null;
-                String oldAbs = f.getAbsolutePath();
-                if (!f.renameTo(target)) return null;
-                String newAbs = target.getAbsolutePath();
-                try {
-                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{oldAbs, newAbs}, null, null);
-                } catch (Throwable ignored) {}
-                return newAbs;
-            } catch (Exception e) {
-                Log.e("DriftMainBridge", "renameFile error: " + e.getMessage());
-            }
-            return null;
-        }
-
-        @JavascriptInterface
         public boolean hasAllFilesPermission() {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                 return Environment.isExternalStorageManager();
