@@ -1,4 +1,5 @@
 export default {
+  "tiktok-history-expand": "Show details",
   "tiktok-history-subtitle": "Tap a row for full details",
   "tiktok-history-export-label": "Export history",
   "tiktok-history-import-label": "Import history",

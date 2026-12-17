@@ -1,7 +1,7 @@
 // core.js — konstanta, DOM refs, state bersama
 import { translations, getInitialLanguage } from "../i18n/index.js";
 
-export const APP_VERSION = "4.9.4";
+export const APP_VERSION = "4.9.5";
 
 
 export const urlInput = document.getElementById("urlInput");

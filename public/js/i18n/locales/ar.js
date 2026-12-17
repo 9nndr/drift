@@ -1,4 +1,5 @@
 export default {
+  "tiktok-history-expand": "عرض التفاصيل",
   "tiktok-history-subtitle": "اضغط على أي عنصر لعرض التفاصيل",
   "tiktok-history-export-label": "تصدير السجل",
   "tiktok-history-import-label": "استيراد السجل",

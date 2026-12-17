@@ -1478,3 +1478,71 @@
 .tiktok-history-empty { font-size: 0.8rem; color: var(--text-secondary); text-align: center; margin: 18px 0; }
 .tiktok-history-detail { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
 .tiktok-copyable-val { display: inline-flex; align-items: center; gap: 6px; }
+
+/* --- Profile card must never overflow at phone width (LTR or RTL) --- */
+.tool-result-card.tiktok-profile-card {
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+}
+.tiktok-stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)) !important;
+  gap: 8px;
+  padding: 10px 8px;
+  overflow: visible;
+}
+.tiktok-stat-box { min-width: 0; align-items: center; }
+.tiktok-stat-box .tiktok-copyable-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.tiktok-stat-box .tiktok-copy-small-btn { padding: 2px; }
+.tiktok-stat-val { word-break: break-word; }
+.tiktok-meta-item { gap: 8px; }
+.tiktok-meta-item .tiktok-copyable-val {
+  min-width: 0;
+  max-width: 62%;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  text-align: end;
+}
+.tiktok-meta-val { word-break: break-word; }
+
+/* --- Collapsible history rows --- */
+.tiktok-history-list { max-height: none; overflow: visible; }
+.tiktok-history-item { background: var(--surface); border-radius: var(--radius-m); overflow: hidden; }
+.tiktok-history-item .tiktok-history-row { background: transparent; border-radius: 0; }
+.tiktok-history-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  flex: 0 0 auto;
+}
+.tiktok-history-chevron.open { transform: rotate(180deg); }
+.tiktok-history-body {
+  padding: 10px;
+  border-top: 1px solid var(--border-color);
+  margin-top: 2px;
+}
+.tiktok-history-body .tool-result-card {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-color);
+}
+
+/* keep the handle readable inside an RTL layout */
+.tiktok-username { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .tiktok-username { text-align: center; }

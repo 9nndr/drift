@@ -587,18 +587,19 @@ function initTiktokFinderController() {
     }
   });
 
-  // ---- Search history (its own screen) ----
+  // ---- Search history (its own screen, collapsible rows) ----
   const historyBtn = document.getElementById("tiktokHistoryBtn");
   const historyScreen = document.getElementById("tiktokHistoryScreen");
   const historyBackBtn = document.getElementById("tiktokHistoryBackBtn");
   const historyListEl = document.getElementById("tiktokHistoryList");
   const historyEmptyEl = document.getElementById("tiktokHistoryEmpty");
   const historyCountEl = document.getElementById("tiktokHistoryCount");
-  const historyDetailEl = document.getElementById("tiktokHistoryDetail");
   const historyExportBtn = document.getElementById("tiktokHistoryExportBtn");
   const historyImportBtn = document.getElementById("tiktokHistoryImportBtn");
   const historyClearBtn = document.getElementById("tiktokHistoryClearBtn");
   const historyImportInput = document.getElementById("tiktokHistoryImportInput");
+
+  let expandedHistoryId = null;
 
   function refreshTiktokHistoryBadge() {
     if (!historyCountEl) return;
@@ -607,48 +608,67 @@ function initTiktokFinderController() {
     historyCountEl.classList.toggle("hidden", n === 0);
   }
 
-  function showHistoryList() {
-    historyDetailEl?.classList.add("hidden");
-    if (historyDetailEl) historyDetailEl.innerHTML = "";
-    historyListEl?.classList.remove("hidden");
-    renderTiktokHistory();
+  function collapseHistoryItem(itemEl) {
+    if (!itemEl) return;
+    itemEl.classList.remove("expanded");
+    const body = itemEl.querySelector(".tiktok-history-body");
+    if (body) {
+      body.classList.add("hidden");
+      body.innerHTML = "";
+    }
+    itemEl.querySelector(".tiktok-history-chevron")?.classList.remove("open");
+  }
+
+  function collapseAllHistoryItems() {
+    historyListEl?.querySelectorAll(".tiktok-history-item").forEach(collapseHistoryItem);
+    expandedHistoryId = null;
+  }
+
+  function toggleHistoryItem(id, itemEl) {
+    if (!itemEl) return;
+    const entry = loadTikTokHistory().find((e) => e.id === id);
+    if (!entry) return;
+    if (expandedHistoryId === id) {
+      triggerHaptic("light");
+      collapseHistoryItem(itemEl);
+      expandedHistoryId = null;
+      return;
+    }
+    collapseAllHistoryItems();
+    triggerHaptic("light");
+    const body = itemEl.querySelector(".tiktok-history-body");
+    if (!body) return;
+    itemEl.classList.add("expanded");
+    body.innerHTML = "";
+    body.classList.remove("hidden");
+    itemEl.querySelector(".tiktok-history-chevron")?.classList.add("open");
+    if (entry.profile) {
+      renderTiktokProfile(entry.profile, null, body);
+    } else {
+      body.innerHTML = `
+        <div class="tool-error-card">
+          <p>${t("err-tiktok-lookup") || "This saved entry has no details."}</p>
+        </div>`;
+    }
+    expandedHistoryId = id;
   }
 
   function openHistoryScreen() {
     if (!historyScreen) return;
     triggerHaptic("light");
     historyScreen.classList.remove("hidden");
-    showHistoryList();
+    renderTiktokHistory();
   }
 
   function closeHistoryScreen() {
+    collapseAllHistoryItems();
     historyScreen?.classList.add("hidden");
-    historyDetailEl?.classList.add("hidden");
-    if (historyDetailEl) historyDetailEl.innerHTML = "";
-  }
-
-  function openHistoryProfile(entry) {
-    if (!entry) return;
-    triggerHaptic("light");
-    historyListEl?.classList.add("hidden");
-    historyEmptyEl?.classList.add("hidden");
-    if (!historyDetailEl) return;
-    historyDetailEl.innerHTML = "";
-    historyDetailEl.classList.remove("hidden");
-    if (entry.profile) {
-      renderTiktokProfile(entry.profile, null, historyDetailEl);
-    } else {
-      historyDetailEl.innerHTML = `
-        <div class="tool-error-card">
-          <p>${t("err-tiktok-lookup") || "This saved entry has no details."}</p>
-        </div>`;
-    }
-    historyDetailEl.scrollTop = 0;
   }
 
   function renderTiktokHistory() {
     if (!historyListEl) return;
     const entries = loadTikTokHistory();
+    expandedHistoryId = null;
     historyListEl.innerHTML = entries
       .map((e) => {
         const when = new Date(e.ts || Date.now());
@@ -662,33 +682,36 @@ function initTiktokFinderController() {
           minute: "2-digit",
         });
         return `
-        <div class="tiktok-history-row" data-id="${esc(e.id)}">
-          <img class="tiktok-history-avatar" src="${esc(e.avatarUrl || "")}" alt="" referrerpolicy="no-referrer" />
-          <div class="tiktok-history-text">
-            <span class="tiktok-history-user" dir="ltr">@${esc(e.username)}</span>
-            <span class="tiktok-history-time">${esc(dateStr)} · ${esc(timeStr)}</span>
+        <div class="tiktok-history-item" data-id="${esc(e.id)}">
+          <div class="tiktok-history-row">
+            <img class="tiktok-history-avatar" src="${esc(e.avatarUrl || "")}" alt="" referrerpolicy="no-referrer" />
+            <div class="tiktok-history-text">
+              <span class="tiktok-history-user" dir="ltr">@${esc(e.username)}</span>
+              <span class="tiktok-history-time">${esc(dateStr)} · ${esc(timeStr)}</span>
+            </div>
+            <button type="button" class="tiktok-history-chevron" aria-label="${t("tiktok-history-expand") || "Show details"}">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </button>
+            <button type="button" class="tiktok-history-del" data-del="${esc(e.id)}" aria-label="${t("btn-delete") || "Delete"}">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            </button>
           </div>
-          <button type="button" class="tiktok-history-del" data-del="${esc(e.id)}" aria-label="${t("btn-delete") || "Delete"}">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-          </button>
+          <div class="tiktok-history-body hidden"></div>
         </div>`;
       })
       .join("");
     historyEmptyEl?.classList.toggle("hidden", entries.length > 0);
 
-    historyListEl.querySelectorAll(".tiktok-history-row").forEach((row) => {
-      const id = row.getAttribute("data-id");
-      row.addEventListener("click", (ev) => {
+    historyListEl.querySelectorAll(".tiktok-history-item").forEach((itemEl) => {
+      const id = itemEl.getAttribute("data-id");
+      itemEl.querySelector(".tiktok-history-row")?.addEventListener("click", (ev) => {
         if (ev.target.closest(".tiktok-history-del")) return;
-        openHistoryProfile(loadTikTokHistory().find((e) => e.id === id));
+        toggleHistoryItem(id, itemEl);
       });
-    });
-
-    historyListEl.querySelectorAll(".tiktok-history-del").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
+      itemEl.querySelector(".tiktok-history-del")?.addEventListener("click", (ev) => {
         ev.stopPropagation();
         triggerHaptic("light");
-        const delId = btn.getAttribute("data-del");
+        const delId = itemEl.getAttribute("data-id");
         showConfirm(
           t("tiktok-history-delete-title") || "Delete this search",
           t("tiktok-history-delete-msg") || "Remove this search from the history?",
@@ -706,10 +729,6 @@ function initTiktokFinderController() {
 
   historyBackBtn?.addEventListener("click", () => {
     triggerHaptic("light");
-    if (historyDetailEl && !historyDetailEl.classList.contains("hidden")) {
-      showHistoryList();
-      return;
-    }
     closeHistoryScreen();
   });
 
@@ -719,7 +738,7 @@ function initTiktokFinderController() {
       t("tiktok-history-clear-msg") || "Delete all saved TikTok searches from this device?",
       () => {
         clearTikTokHistory();
-        showHistoryList();
+        renderTiktokHistory();
         refreshTiktokHistoryBadge();
       },
     );
@@ -743,7 +762,7 @@ function initTiktokFinderController() {
     try {
       const text = await file.text();
       importTikTokHistoryFromText(text);
-      showHistoryList();
+      renderTiktokHistory();
       refreshTiktokHistoryBadge();
       showToast(t("tiktok-history-imported") || "History imported");
     } catch (e) {
@@ -846,7 +865,7 @@ function initTiktokFinderController() {
           </div>
           <div class="tiktok-names-wrap">
             <h3 class="tiktok-display-name">${esc(p.displayName || p.username)}</h3>
-            <p class="tiktok-username">@${esc(p.username)}</p>
+            <p class="tiktok-username" dir="ltr">@${esc(p.username)}</p>
             <div class="tiktok-badges-row">
               ${statusBadge}
               ${verifiedBadge}
