@@ -117,11 +117,49 @@ async function readTextFromClipboard() {
   }
 }
 
+function uiLocale() {
+  const lang = getInitialLanguage();
+  if (!lang) return undefined;
+  if (lang === "ar") return "ar-EG";
+  if (lang === "ckb") return "ckb-IQ";
+  return lang;
+}
+
 function formatNumber(num) {
   if (num === null || num === undefined) return "-";
-  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + "M";
-  if (num >= 1_000) return (num / 1_000).toFixed(1) + "K";
-  return num.toLocaleString();
+  const loc = uiLocale();
+  try {
+    return new Intl.NumberFormat(loc, {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(num);
+  } catch (_) {
+    try {
+      return Number(num).toLocaleString(loc);
+    } catch (_) {
+      return String(num);
+    }
+  }
+}
+
+function formatUiDate(value, opts) {
+  if (!value) return "";
+  const loc = uiLocale();
+  try {
+    return new Date(value).toLocaleDateString(loc, opts);
+  } catch (_) {
+    return String(value).slice(0, 10);
+  }
+}
+
+function formatUiTime(value) {
+  if (!value) return "";
+  const loc = uiLocale();
+  try {
+    return new Date(value).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
+  } catch (_) {
+    return "";
+  }
 }
 
 export function initTools() {
@@ -671,16 +709,9 @@ function initTiktokFinderController() {
     expandedHistoryId = null;
     historyListEl.innerHTML = entries
       .map((e) => {
-        const when = new Date(e.ts || Date.now());
-        const dateStr = when.toLocaleDateString(undefined, {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        });
-        const timeStr = when.toLocaleTimeString(undefined, {
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+        const when = e.ts || Date.now();
+        const dateStr = formatUiDate(when, { year: "numeric", month: "long", day: "numeric" });
+        const timeStr = formatUiTime(when);
         return `
         <div class="tiktok-history-item" data-id="${esc(e.id)}">
           <div class="tiktok-history-row">
@@ -790,12 +821,7 @@ function initTiktokFinderController() {
     function formatTiktokDate(isoStr) {
       if (!isoStr) return t("label-never");
       try {
-        const d = new Date(isoStr);
-        return d.toLocaleDateString(undefined, {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        });
+        return formatUiDate(isoStr, { year: "numeric", month: "long", day: "numeric" });
       } catch (_) {
         return isoStr.slice(0, 10);
       }
@@ -935,7 +961,7 @@ function initTiktokFinderController() {
             p.secUid
               ? `
           <div class="tiktok-meta-item">
-            <span class="tiktok-meta-key">SecUID</span>
+            <span class="tiktok-meta-key">${t("tiktok-secuid")}</span>
             <div class="tiktok-copyable-val">
               <span class="truncate-secuid">${esc(p.secUid.slice(0, 16))}...</span>
               <button class="tiktok-copy-small-btn" data-copy="${esc(p.secUid)}" title="${t("aria-copy-secuid")}">
@@ -997,10 +1023,10 @@ function initTiktokFinderController() {
         [t("tiktok-friends"), formatNumber(p.counts?.friends)],
         [t("tiktok-created"), createdDateStr],
         [t("tiktok-uid"), p.userId || ""],
-        ["SecUID", p.secUid || ""],
+        [t("tiktok-secuid"), p.secUid || ""],
         [t("tiktok-region"), regionDisplay],
         [t("tiktok-language"), langDisplay],
-        ["URL", p.profileUrl || `https://www.tiktok.com/@${p.username}`],
+        [t("tiktok-profile-url"), p.profileUrl || `https://www.tiktok.com/@${p.username}`],
       ];
       return rows
         .filter((r) => r[1] !== undefined && r[1] !== null && String(r[1]).trim() !== "")

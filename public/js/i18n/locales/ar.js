@@ -1,4 +1,6 @@
 export default {
+  "tiktok-secuid": "المعرّف السري (SecUID)",
+  "tiktok-profile-url": "رابط الحساب",
   "tiktok-history-expand": "عرض التفاصيل",
   "tiktok-history-subtitle": "اضغط على أي عنصر لعرض التفاصيل",
   "tiktok-history-export-label": "تصدير السجل",

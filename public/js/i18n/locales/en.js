@@ -1,4 +1,6 @@
 export default {
+  "tiktok-secuid": "SecUID",
+  "tiktok-profile-url": "Profile link",
   "tiktok-history-expand": "Show details",
   "tiktok-history-subtitle": "Tap a row for full details",
   "tiktok-history-export-label": "Export history",
