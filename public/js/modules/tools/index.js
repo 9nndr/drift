@@ -665,7 +665,7 @@ function initTiktokFinderController() {
         <div class="tiktok-history-row" data-id="${esc(e.id)}">
           <img class="tiktok-history-avatar" src="${esc(e.avatarUrl || "")}" alt="" referrerpolicy="no-referrer" />
           <div class="tiktok-history-text">
-            <span class="tiktok-history-user">@${esc(e.username)}</span>
+            <span class="tiktok-history-user" dir="ltr">@${esc(e.username)}</span>
             <span class="tiktok-history-time">${esc(dateStr)} · ${esc(timeStr)}</span>
           </div>
           <button type="button" class="tiktok-history-del" data-del="${esc(e.id)}" aria-label="${t("btn-delete") || "Delete"}">

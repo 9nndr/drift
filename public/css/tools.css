@@ -1460,7 +1460,8 @@
   background: var(--surface-high);
 }
 .tiktok-history-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.tiktok-history-user { font-size: 0.86rem; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiktok-history-user { font-size: 0.86rem; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .tiktok-history-user { text-align: right; }
 .tiktok-history-time { font-size: 0.7rem; color: var(--text-secondary); }
 .tiktok-history-del {
   display: inline-flex;
