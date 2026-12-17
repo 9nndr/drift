@@ -110,7 +110,9 @@ if (batchCloseBtn) {
   });
 }
 
-const appVersionVal = document.querySelector("#checkUpdateBtn .info-val");
+const appVersionVal =
+  document.querySelector("#appVersionRow .info-val") ||
+  document.querySelector("#checkUpdateBtn .info-val");
 if (appVersionVal) appVersionVal.textContent = " " + APP_VERSION;
 
 // Run guide check on startup
