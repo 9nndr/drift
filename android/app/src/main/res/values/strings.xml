@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Drift</string>
+    <string name="title_activity_main">Drift</string>
+    <string name="package_name">com.anir.drift</string>
+    <string name="custom_url_scheme">com.anir.drift</string>
+    <string name="notif_channel_download">Drift Background Download</string>
+    <string name="notif_channel_download_desc">Keeps Drift active during media download</string>
+    <string name="notif_channel_complete">Drift Downloads</string>
+    <string name="notif_channel_complete_desc">Drift download notifications</string>
+    <string name="notif_downloading">Downloading media…</string>
+    <string name="notif_downloader_title">Drift Downloader</string>
+    <string name="notif_complete">Download complete ✓</string>
+    <string name="notif_failed">Download failed</string>
+    <string name="notif_media">Media</string>
+    <string name="notif_failed_reason">Failed</string>
+    <string name="sniff_hint">Enter URL…</string>
+    <string name="sniff_count">Sniff (%1$d)</string>
+    <string name="sniff_page_title">Live sniffed page</string>
+</resources>
