@@ -1418,15 +1418,23 @@
   text-align: center;
 }
 #toolTiktokView { position: relative; }
+/* Full-viewport screen: never sized by the tool view's content height,
+   which is what clipped the expanded card on the device. */
 .tiktok-history-screen {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 150;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+  overflow-x: hidden;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--bg-color);
 }
 .tiktok-back-btn {
@@ -1513,8 +1521,15 @@
 .tiktok-meta-val { word-break: break-word; }
 
 /* --- Collapsible history rows --- */
-.tiktok-history-list { max-height: none; overflow: visible; }
-.tiktok-history-item { background: var(--surface); border-radius: var(--radius-m); overflow: hidden; }
+.tiktok-history-list { max-height: none; overflow: visible; flex: 0 0 auto; min-height: 0; }
+.tiktok-history-item {
+  background: var(--surface);
+  border-radius: var(--radius-m);
+  overflow: visible;
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+}
 .tiktok-history-item .tiktok-history-row { background: transparent; border-radius: 0; }
 .tiktok-history-chevron {
   display: inline-flex;
@@ -1535,12 +1550,23 @@
   padding: 10px;
   border-top: 1px solid var(--border-color);
   margin-top: 2px;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  flex: 0 0 auto;
 }
 .tiktok-history-body .tool-result-card {
   margin: 0;
+  padding: 0;
   width: 100%;
   box-sizing: border-box;
-  background: var(--bg-color);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  height: auto;
+  max-height: none;
 }
 
 /* keep the handle readable inside an RTL layout */
