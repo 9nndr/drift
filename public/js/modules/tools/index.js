@@ -688,9 +688,16 @@ function initTiktokFinderController() {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         triggerHaptic("light");
-        removeTikTokHistoryEntry(btn.getAttribute("data-del"));
-        renderTiktokHistory();
-        refreshTiktokHistoryBadge();
+        const delId = btn.getAttribute("data-del");
+        showConfirm(
+          t("tiktok-history-delete-title") || "Delete this search",
+          t("tiktok-history-delete-msg") || "Remove this search from the history?",
+          () => {
+            removeTikTokHistoryEntry(delId);
+            renderTiktokHistory();
+            refreshTiktokHistoryBadge();
+          },
+        );
       });
     });
   }

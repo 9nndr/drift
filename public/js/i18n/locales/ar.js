@@ -1,4 +1,11 @@
 export default {
+  "tiktok-history-subtitle": "اضغط على أي عنصر لعرض التفاصيل",
+  "tiktok-history-export-label": "تصدير السجل",
+  "tiktok-history-import-label": "استيراد السجل",
+  "tiktok-history-clear-label": "مسح السجل",
+  "tiktok-history-delete-title": "حذف هذا البحث",
+  "tiktok-history-delete-msg": "تحذف هذا البحث من السجل؟",
+  "gallery-rename-placeholder": "اسم الملف الجديد",
   "tiktok-history-title": "سجل البحث",
   "tiktok-history-empty": "لا يوجد بحث بعد",
   "tiktok-history-clear-title": "مسح سجل البحث",

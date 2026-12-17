@@ -1,4 +1,11 @@
 export default {
+  "tiktok-history-subtitle": "Tap a row for full details",
+  "tiktok-history-export-label": "Export history",
+  "tiktok-history-import-label": "Import history",
+  "tiktok-history-clear-label": "Clear history",
+  "tiktok-history-delete-title": "Delete this search",
+  "tiktok-history-delete-msg": "Remove this search from the history?",
+  "gallery-rename-placeholder": "New file name",
   "tiktok-history-title": "Search history",
   "tiktok-history-empty": "No searches yet",
   "tiktok-history-clear-title": "Clear search history",
