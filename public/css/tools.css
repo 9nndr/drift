@@ -1388,23 +1388,21 @@
   color: var(--text-secondary);
 }
 
-
-
 /* --- TikTok lookup history + copy actions --- */
 .tool-view-action-btn {
   position: relative;
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
   border: none;
-  background: rgba(127, 127, 127, 0.12);
-  color: var(--text-primary, #111);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-main);
   cursor: pointer;
 }
+.tool-view-action-btn.danger { color: #e5484d; }
 .tiktok-history-count {
   position: absolute;
   top: -3px;
@@ -1413,8 +1411,8 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: var(--accent, #26a69a);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 0.62rem;
   line-height: 16px;
   text-align: center;
@@ -1429,7 +1427,7 @@
   gap: 10px;
   padding: 12px;
   overflow-y: auto;
-  background: var(--bg-primary, var(--bg, #fff));
+  background: var(--bg-color);
 }
 .tiktok-back-btn {
   display: inline-flex;
@@ -1440,46 +1438,42 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-primary, #111);
+  color: var(--text-main);
   cursor: pointer;
 }
 .tiktok-history-iconbar { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.tiktok-history-iconbar .tool-view-action-btn { width: 36px; height: 36px; }
-.tiktok-history-iconbar .tool-view-action-btn.danger { color: #e5484d; }
-.tiktok-history-detail { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
-.tiktok-history-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.tiktok-history-heading { font-size: 0.85rem; font-weight: 600; flex: 1; }
-.tiktok-history-actions { display: flex; gap: 6px; }
-.tiktok-history-action {
-  border: none;
-  background: rgba(127, 127, 127, 0.16);
-  color: var(--text-primary, #111);
-  font-size: 0.72rem;
-  padding: 5px 9px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.tiktok-history-action.danger { color: #e5484d; }
-.tiktok-history-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+.tiktok-history-list { display: flex; flex-direction: column; gap: 8px; }
 .tiktok-history-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 8px;
-  border-radius: 10px;
-  background: rgba(127, 127, 127, 0.10);
+  padding: 8px 10px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
   cursor: pointer;
 }
 .tiktok-history-avatar {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
-  background: rgba(127, 127, 127, 0.2);
+  background: var(--surface-high);
 }
 .tiktok-history-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.tiktok-history-user { font-size: 0.85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tiktok-history-time { font-size: 0.7rem; color: var(--text-secondary, #666); }
-.tiktok-history-del { border: none; background: transparent; color: #e5484d; padding: 4px; cursor: pointer; }
-.tiktok-history-empty { font-size: 0.78rem; color: var(--text-secondary, #666); text-align: center; margin: 6px 0; }
+.tiktok-history-user { font-size: 0.86rem; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiktok-history-time { font-size: 0.7rem; color: var(--text-secondary); }
+.tiktok-history-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #e5484d;
+  cursor: pointer;
+}
+.tiktok-history-empty { font-size: 0.8rem; color: var(--text-secondary); text-align: center; margin: 18px 0; }
+.tiktok-history-detail { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
 .tiktok-copyable-val { display: inline-flex; align-items: center; gap: 6px; }
