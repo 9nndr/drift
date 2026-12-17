@@ -1419,12 +1419,34 @@
   line-height: 16px;
   text-align: center;
 }
-.tiktok-history-panel {
-  margin: 10px 0 14px;
-  border-radius: 14px;
-  background: rgba(127, 127, 127, 0.08);
-  padding: 10px 12px;
+#toolTiktokView { position: relative; }
+.tiktok-history-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--bg-primary, var(--bg, #fff));
 }
+.tiktok-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary, #111);
+  cursor: pointer;
+}
+.tiktok-history-iconbar { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.tiktok-history-iconbar .tool-view-action-btn { width: 36px; height: 36px; }
+.tiktok-history-iconbar .tool-view-action-btn.danger { color: #e5484d; }
+.tiktok-history-detail { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
 .tiktok-history-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .tiktok-history-heading { font-size: 0.85rem; font-weight: 600; flex: 1; }
 .tiktok-history-actions { display: flex; gap: 6px; }

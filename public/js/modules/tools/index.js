@@ -587,12 +587,14 @@ function initTiktokFinderController() {
     }
   });
 
-  // ---- Search history ----
+  // ---- Search history (its own screen) ----
   const historyBtn = document.getElementById("tiktokHistoryBtn");
-  const historyPanel = document.getElementById("tiktokHistoryPanel");
+  const historyScreen = document.getElementById("tiktokHistoryScreen");
+  const historyBackBtn = document.getElementById("tiktokHistoryBackBtn");
   const historyListEl = document.getElementById("tiktokHistoryList");
   const historyEmptyEl = document.getElementById("tiktokHistoryEmpty");
   const historyCountEl = document.getElementById("tiktokHistoryCount");
+  const historyDetailEl = document.getElementById("tiktokHistoryDetail");
   const historyExportBtn = document.getElementById("tiktokHistoryExportBtn");
   const historyImportBtn = document.getElementById("tiktokHistoryImportBtn");
   const historyClearBtn = document.getElementById("tiktokHistoryClearBtn");
@@ -603,6 +605,45 @@ function initTiktokFinderController() {
     const n = loadTikTokHistory().length;
     historyCountEl.textContent = String(n);
     historyCountEl.classList.toggle("hidden", n === 0);
+  }
+
+  function showHistoryList() {
+    historyDetailEl?.classList.add("hidden");
+    if (historyDetailEl) historyDetailEl.innerHTML = "";
+    historyListEl?.classList.remove("hidden");
+    renderTiktokHistory();
+  }
+
+  function openHistoryScreen() {
+    if (!historyScreen) return;
+    triggerHaptic("light");
+    historyScreen.classList.remove("hidden");
+    showHistoryList();
+  }
+
+  function closeHistoryScreen() {
+    historyScreen?.classList.add("hidden");
+    historyDetailEl?.classList.add("hidden");
+    if (historyDetailEl) historyDetailEl.innerHTML = "";
+  }
+
+  function openHistoryProfile(entry) {
+    if (!entry) return;
+    triggerHaptic("light");
+    historyListEl?.classList.add("hidden");
+    historyEmptyEl?.classList.add("hidden");
+    if (!historyDetailEl) return;
+    historyDetailEl.innerHTML = "";
+    historyDetailEl.classList.remove("hidden");
+    if (entry.profile) {
+      renderTiktokProfile(entry.profile, null, historyDetailEl);
+    } else {
+      historyDetailEl.innerHTML = `
+        <div class="tool-error-card">
+          <p>${t("err-tiktok-lookup") || "This saved entry has no details."}</p>
+        </div>`;
+    }
+    historyDetailEl.scrollTop = 0;
   }
 
   function renderTiktokHistory() {
@@ -628,7 +669,7 @@ function initTiktokFinderController() {
             <span class="tiktok-history-time">${esc(dateStr)} · ${esc(timeStr)}</span>
           </div>
           <button type="button" class="tiktok-history-del" data-del="${esc(e.id)}" aria-label="${t("btn-delete") || "Delete"}">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
           </button>
         </div>`;
       })
@@ -639,18 +680,14 @@ function initTiktokFinderController() {
       const id = row.getAttribute("data-id");
       row.addEventListener("click", (ev) => {
         if (ev.target.closest(".tiktok-history-del")) return;
-        const entry = loadTikTokHistory().find((e) => e.id === id);
-        if (!entry) return;
-        triggerHaptic("light");
-        if (entry.profile) renderTiktokProfile(entry.profile);
-        if (input) input.value = `@${entry.username}`;
-        historyPanel?.classList.add("hidden");
+        openHistoryProfile(loadTikTokHistory().find((e) => e.id === id));
       });
     });
 
     historyListEl.querySelectorAll(".tiktok-history-del").forEach((btn) => {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
+        triggerHaptic("light");
         removeTikTokHistoryEntry(btn.getAttribute("data-del"));
         renderTiktokHistory();
         refreshTiktokHistoryBadge();
@@ -658,11 +695,15 @@ function initTiktokFinderController() {
     });
   }
 
-  historyBtn?.addEventListener("click", () => {
+  historyBtn?.addEventListener("click", openHistoryScreen);
+
+  historyBackBtn?.addEventListener("click", () => {
     triggerHaptic("light");
-    const willOpen = historyPanel?.classList.contains("hidden");
-    historyPanel?.classList.toggle("hidden");
-    if (willOpen) renderTiktokHistory();
+    if (historyDetailEl && !historyDetailEl.classList.contains("hidden")) {
+      showHistoryList();
+      return;
+    }
+    closeHistoryScreen();
   });
 
   historyClearBtn?.addEventListener("click", () => {
@@ -671,7 +712,7 @@ function initTiktokFinderController() {
       t("tiktok-history-clear-msg") || "Delete all saved TikTok searches from this device?",
       () => {
         clearTikTokHistory();
-        renderTiktokHistory();
+        showHistoryList();
         refreshTiktokHistoryBadge();
       },
     );
@@ -695,7 +736,7 @@ function initTiktokFinderController() {
     try {
       const text = await file.text();
       importTikTokHistoryFromText(text);
-      renderTiktokHistory();
+      showHistoryList();
       refreshTiktokHistoryBadge();
       showToast(t("tiktok-history-imported") || "History imported");
     } catch (e) {
@@ -712,13 +753,13 @@ function initTiktokFinderController() {
     ?.addEventListener("click", () => {
       if (input) input.value = "";
       if (resultContainer) resultContainer.innerHTML = "";
-      historyPanel?.classList.add("hidden");
+      closeHistoryScreen();
     });
 
   refreshTiktokHistoryBadge();
 
-  function renderTiktokProfile(p, quota) {
-    if (!resultContainer) return;
+  function renderTiktokProfile(p, quota, container = resultContainer) {
+    if (!container) return;
 
     function formatTiktokDate(isoStr) {
       if (!isoStr) return t("label-never");
@@ -787,7 +828,7 @@ function initTiktokFinderController() {
       `
       : "";
 
-    resultContainer.innerHTML = `
+    container.innerHTML = `
       <div class="tool-result-card tiktok-profile-card">
         <div class="tiktok-header-row">
           <div class="tiktok-avatar-wrap">
@@ -897,7 +938,7 @@ function initTiktokFinderController() {
       </button>`;
     };
 
-    resultContainer.querySelectorAll(".tiktok-stat-box").forEach((box) => {
+    container.querySelectorAll(".tiktok-stat-box").forEach((box) => {
       const val = box.querySelector(".tiktok-stat-val");
       const lbl = box.querySelector(".tiktok-stat-lbl");
       if (!val || !val.textContent.trim()) return;
@@ -908,7 +949,7 @@ function initTiktokFinderController() {
       val.replaceWith(wrap);
     });
 
-    resultContainer.querySelectorAll(".tiktok-meta-item").forEach((item) => {
+    container.querySelectorAll(".tiktok-meta-item").forEach((item) => {
       const val = item.querySelector(".tiktok-meta-val");
       if (!val || item.querySelector(".tiktok-copy-small-btn")) return;
       const txt = val.textContent.trim();
@@ -941,7 +982,7 @@ function initTiktokFinderController() {
         .join("\n");
     };
 
-    const footerActions = resultContainer.querySelector(".tiktok-footer-actions");
+    const footerActions = container.querySelector(".tiktok-footer-actions");
     if (footerActions) {
       const copyAllBtn = document.createElement("button");
       copyAllBtn.type = "button";
@@ -955,8 +996,8 @@ function initTiktokFinderController() {
       footerActions.appendChild(copyAllBtn);
     }
 
-    document
-      .getElementById("tiktokDownloadAvatarBtn")
+    container
+      .querySelector("#tiktokDownloadAvatarBtn")
       ?.addEventListener("click", async (e) => {
         triggerHaptic("medium");
         const btn = e.currentTarget;
@@ -980,7 +1021,7 @@ function initTiktokFinderController() {
         btn.style.pointerEvents = "";
       });
 
-    resultContainer
+    container
       .querySelectorAll(".tiktok-copy-small-btn")
       .forEach((btn) => {
         btn.addEventListener("click", () => {
